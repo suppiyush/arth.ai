@@ -898,7 +898,7 @@ async def respond(sender: str, msg_id: str, body: str, io: IO) -> list[ChatMessa
         return replies + text(pick(lang, "Kuch gadbad ho gayi, phir se bhejiye.", "Something went wrong. Please send that again."))
     if ext.follows_up and asking:             # the answer to Arth's question: the request is both messages
         body = f"{asking['text']}. {body}"
-    log.info(f"{body[:200]!r} -> {ext.model_dump(exclude_defaults=True)}")
+    log.info("chat msg_id=%s intent=%s", msg_id, ext.intent)
 
     if is_draft_edit(pending, ext):
         return replies + await plan_bill(io, sender, msg_id, biz, body, merge_draft(pending["fields"], ext))

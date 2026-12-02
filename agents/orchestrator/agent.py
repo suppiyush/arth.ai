@@ -6,13 +6,13 @@ Copy the inspector URL from the startup log, open it, and choose Connect -> Mail
 """
 
 import asyncio
-from datetime import datetime, timezone
 
 from uagents import Context, Model, Protocol
-from uagents_core.contrib.protocols.chat import ChatAcknowledgement, ChatMessage, TextContent, chat_protocol_spec
+from uagents_core.contrib.protocols.chat import ChatAcknowledgement, ChatMessage, chat_protocol_spec
 from uagents_core.contrib.protocols.payment import CommitPayment, RejectPayment, payment_protocol_spec
 
 from agents.orchestrator import handler
+from agents.orchestrator.chat import handle_chat
 from core import chain, config, net
 from core.models import OrderResult
 
@@ -55,10 +55,7 @@ class AgentIO:
 
 @chat_proto.on_message(ChatMessage)
 async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
-    await ctx.send(sender, ChatAcknowledgement(timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id))
-    text = "\n".join(c.text for c in msg.content if isinstance(c, TextContent))
-    for reply in await handler.respond(sender, str(msg.msg_id), text, AgentIO(ctx)):
-        await ctx.send(sender, reply)
+    await handle_chat(ctx, sender, msg, AgentIO(ctx))
 
 
 @chat_proto.on_message(ChatAcknowledgement)
