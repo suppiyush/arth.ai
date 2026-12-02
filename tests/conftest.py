@@ -13,6 +13,16 @@ from psycopg_pool import ConnectionPool
 from core import config, db
 
 
+def pytest_addoption(parser):
+    parser.addoption("--require-test-database", action="store_true",
+                     help="Fail the run if TEST_DATABASE_URL is missing.")
+
+
+def pytest_sessionstart(session):
+    if session.config.getoption("--require-test-database") and not config.TEST_DATABASE_URL:
+        raise pytest.UsageError("--require-test-database needs TEST_DATABASE_URL")
+
+
 def _schema_conn(seed: bool):
     if not config.TEST_DATABASE_URL:
         pytest.skip("TEST_DATABASE_URL is not set")
